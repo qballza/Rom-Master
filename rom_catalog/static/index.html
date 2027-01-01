@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROM Catalog</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="#browse"><span class="logo" aria-hidden="true">▶</span><h1>ROM Catalog</h1></a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#browse" data-view="browse">Browse</a>
+      <a href="#library" data-view="library">Library</a>
+      <a href="#sources" data-view="sources">Sources</a>
+    </nav>
+    <span id="header-stats" class="muted small"></span>
+  </header>
+
+  <section id="job" class="job" aria-label="Current job" hidden>
+    <div class="job-text" role="status"><strong id="job-title"></strong><span id="job-detail" class="muted"></span></div>
+    <button id="stop-crawl" type="button" class="danger" hidden>Stop</button>
+    <button id="job-dismiss" type="button" class="ghost" hidden>Dismiss</button>
+    <progress id="job-progress" max="1" aria-label="Job progress"></progress>
+  </section>
+
+  <main>
+    <section id="view-browse" class="view browse">
+      <aside class="sidebar" aria-label="Consoles">
+        <input id="console-filter" type="search" placeholder="Find a console" aria-label="Find a console">
+        <ul id="console-list"></ul>
+      </aside>
+      <div class="content">
+        <form id="filters" class="filters" role="search">
+          <input id="search" type="search" placeholder="Search games by title or tag   ( / )" aria-label="Search games">
+          <select id="catalog-source" aria-label="Catalog source"><option value="all">All catalog sources</option></select>
+          <select id="console" aria-label="Console"><option value="">All consoles</option></select>
+          <select id="sort" aria-label="Sort by">
+            <option value="title">Title A–Z</option>
+            <option value="popular">Most downloaded</option>
+            <option value="rating">Top rated</option>
+          </select>
+        </form>
+        <div class="subbar">
+          <div class="chips">
+            <label class="chip"><input id="selected-only" type="checkbox"><span>Selected <b id="selected-count">0</b></span></label>
+            <label class="chip"><input id="downloaded-only" type="checkbox"><span>In library</span></label>
+          </div>
+          <div class="segmented" role="group" aria-label="Layout">
+            <button id="view-grid" type="button">Grid</button>
+            <button id="view-list" type="button">List</button>
+          </div>
+        </div>
+        <div class="context">
+          <div><h2 id="context-title">All consoles</h2><p id="context-detail" class="muted small"></p></div>
+          <button id="crawl-console" type="button" hidden>Fetch game list</button>
+        </div>
+        <p id="source-note" class="note" hidden></p>
+        <div id="system-assets" class="card" hidden>
+          <h3>BIOS / core-system files</h3>
+          <p class="muted small">These aren’t games, so they get no artwork and aren’t copied into console folders.
+            Each link opens the original source. Nothing is extracted into Batocera’s BIOS folder.</p>
+          <ul id="system-assets-list"></ul>
+        </div>
+        <ul id="rows" class="games grid" aria-label="Games"></ul>
+        <div id="empty" class="empty" hidden>
+          <h3 id="empty-title">No games found</h3>
+          <p id="empty-text" class="muted"></p>
+          <button id="empty-reset" type="button">Clear filters</button>
+        </div>
+        <nav id="pagination" class="pagination" aria-label="Results pages">
+          <button id="previous" type="button">← Previous</button>
+          <span id="page-label" class="muted small"></span>
+          <button id="next" type="button">Next →</button>
+        </nav>
+      </div>
+    </section>
+
+    <section id="view-library" class="view page" hidden>
+      <h2>Your Batocera library</h2>
+      <div class="stats">
+        <div><strong id="stat-files">0</strong><span>files indexed</span></div>
+        <div><strong id="stat-matched">0</strong><span>linked to catalog</span></div>
+        <div><strong id="stat-unmatched">0</strong><span>need review</span></div>
+        <div><strong id="stat-missing">0</strong><span>no longer present</span></div>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <h3>ROM folder</h3>
+          <form id="library-form" class="stack">
+            <label>Local path or network share
+              <input id="library-folder" value="\\BATOCERA\share\roms" required></label>
+            <label class="check"><input id="library-hashes" type="checkbox" checked> Compute CRC32 and SHA-1</label>
+            <button id="library-scan" type="submit" class="primary">Scan folder</button>
+          </form>
+          <p class="muted small">Downloads are also saved here. Scans are read-only: nothing is moved, renamed or deleted.</p>
+          <ul id="library-roots" class="plain small muted"></ul>
+          <p id="library-origins" class="small muted"></p>
+          <label class="check small"><input id="download-confirmed" type="checkbox">
+            I am authorized to obtain the games I choose to download (this browser session).</label>
+        </div>
+        <div class="card">
+          <h3>Apply metadata to Batocera</h3>
+          <p id="metadata-status"></p>
+          <ol class="steps">
+            <li>Downloads stage artwork and details automatically.</li>
+            <li>Stop the Batocera frontend.</li>
+            <li>Apply, then restart the frontend.</li>
+          </ol>
+          <label class="check small"><input id="frontend-stopped" type="checkbox">
+            I have stopped the Batocera frontend and will leave it stopped during the merge.</label>
+          <button id="metadata-apply" type="button" class="primary" disabled>Apply staged metadata</button>
+          <p class="muted small">Only missing fields are filled. Your artwork, names, favourites and play counts are kept,
+            and each gamelist is backed up first.</p>
+        </div>
+        <div class="card">
+          <h3>Artwork and details</h3>
+          <p id="enrichment-status" class="muted small"></p>
+          <button id="enrich-all" type="button">Fetch for all Romspedia games</button>
+          <p class="muted small">Matches reusable Wikimedia Commons images; not every game has one. It can take hours and can be resumed.</p>
+          <details class="small">
+            <summary>Using ScreenScraper</summary>
+            <p>Run Batocera’s built-in ScreenScraper scraper, then rescan here to import the details from
+              <code>gamelist.xml</code>. This app makes no ScreenScraper requests and stores no passwords.
+              <a href="https://www.screenscraper.fr/webapi2.php" target="_blank" rel="noopener noreferrer">API requirements</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-sources" class="view page" hidden>
+      <h2>Catalog sources</h2>
+      <p class="muted">Each source keeps its own catalog, and every downloaded file records where it came from.</p>
+      <div id="source-cards" class="cards"></div>
+      <div class="cards">
+        <div class="card">
+          <h3>Add an Archive.org source</h3>
+          <form id="catalog-source-form" class="stack">
+            <label>Collection or folder URL
+              <input id="catalog-source-url" type="url" required placeholder="https://archive.org/download/collection-identifier"></label>
+            <label>Display name (optional)<input id="catalog-source-name" maxlength="120"></label>
+            <button id="catalog-source-add" type="submit" class="primary">Add / refresh source</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Restricted items</h3>
+          <p class="muted small">Some Archive.org items need you to be signed in. Signing in with Google in your browser does
+            not sign in this app’s background downloader, and no account credentials are stored here.</p>
+          <a class="button" href="https://archive.org/account/login" target="_blank" rel="noopener noreferrer">Archive.org login ↗</a>
+        </div>
+        <div class="card">
+          <h3>Automate from the command line</h3>
+          <p class="muted small">Run from the project folder to crawl listings without the browser:</p>
+          <p class="small"><code>python -m rom_catalog crawl --max-pages 20</code></p>
+          <p class="muted small">Use <code>--max-pages 0</code> for everything, or <code>--console gameboy-advance</code> for one console.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="selection-bar" class="selection-bar" role="region" aria-label="Selected games" hidden>
+    <div><strong id="selection-text"></strong><span id="selection-hint" class="muted small"></span></div>
+    <button id="download-selected" type="button" class="primary">Download selected</button>
+    <a id="export-json" class="button" href="/api/export?format=json">Export JSON</a>
+    <a id="export-csv" class="button" href="/api/export?format=csv">CSV</a>
+    <button id="clear-selection" type="button" class="ghost">Clear</button>
+  </div>
+
+  <div class="toasts">
+    <div id="error" class="toast error" role="alert" hidden><span id="error-text"></span>
+      <button id="error-close" type="button" class="ghost" aria-label="Dismiss error">✕</button></div>
+    <div id="notice" class="toast" role="status" hidden></div>
+  </div>
+
+  <dialog id="drawer" class="drawer" aria-labelledby="drawer-title">
+    <button id="drawer-close" type="button" class="ghost close" aria-label="Close details">✕</button>
+    <p id="drawer-error" class="alert" role="alert" hidden></p>
+    <div id="drawer-body"></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form id="confirm-form" class="stack">
+      <h2 id="confirm-title">Confirm downloads</h2>
+      <p id="confirm-summary"></p>
+      <label class="check"><input id="confirm-check" type="checkbox" required>
+        I am authorized to obtain the games I choose to download.</label>
+      <p class="muted small">Asked once per browser session. Downloads run one at a time, respect the site’s countdown,
+        never overwrite existing files, and continue if you close this tab.</p>
+      <div class="row"><button type="submit" class="primary">Download</button>
+        <button id="confirm-cancel" type="button" class="ghost">Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <form id="source-form" class="stack">
+      <h2 id="source-title">Custom download URL</h2>
+      <p id="source-game"></p>
+      <input id="source-rom-url" type="hidden">
+      <label>Authorized source URL
+        <input id="source-url" type="url" maxlength="2000" placeholder="https://developer.example/game" required></label>
+      <label>License or permission reference
+        <textarea id="source-permission" rows="3" maxlength="1500" required
+          placeholder="License page, public-domain dedication, or permission reference"></textarea></label>
+      <label class="check"><input id="source-confirmed" type="checkbox" required>
+        I confirm I have permission to obtain this ROM from this source.</label>
+      <p class="muted small">This is your confirmation, not independent verification. Don’t enter credentials.</p>
+      <p id="source-error" class="alert" role="alert" hidden></p>
+      <div class="row">
+        <button id="save-source" type="submit" class="primary">Save</button>
+        <button id="remove-source" type="button" class="danger" disabled>Remove</button>
+        <button id="cancel-source" type="button" class="ghost">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="file-dialog" aria-labelledby="file-title">
+    <form id="file-form" class="stack">
+      <h2 id="file-title">Link a local file</h2>
+      <p id="file-game"></p>
+      <input id="file-rom-url" type="hidden">
+      <input id="file-console" type="hidden">
+      <label>Search filenames<input id="file-search" type="search" placeholder="Part of the filename"></label>
+      <button id="file-search-button" type="button">Search files</button>
+      <label>Indexed file<select id="file-choice" required><option value="">Choose a file</option></select></label>
+      <p id="file-results" class="muted small" aria-live="polite"></p>
+      <p id="file-error" class="alert" role="alert" hidden></p>
+      <div class="row"><button id="file-save" type="submit" class="primary">Link file</button>
+        <button id="file-cancel" type="button" class="ghost">Cancel</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
