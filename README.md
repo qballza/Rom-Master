@@ -21,6 +21,14 @@ JavaScript, with no third-party packages.
   `gamelist.xml` without replacing your own metadata
 - Export your selections as JSON or CSV
 
+## Screenshots
+
+Shown with made-up demo titles.
+
+![Browse view with a grid of games and two selected](docs/images/browse.png)
+
+![Library view with ROM folder scanning and metadata controls](docs/images/library.png)
+
 ## Requirements
 
 - [Python 3.12 or newer](https://www.python.org/downloads/)
