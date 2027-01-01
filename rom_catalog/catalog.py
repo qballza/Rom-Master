@@ -11,7 +11,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.robotparser import RobotFileParser
 
 BASE = "https://www.romspedia.com"
-AGENT = "RomCatalog/0.1"
+AGENT = "Rom-Master/0.1"
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = ROOT / "data" / "catalog.sqlite3"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input",

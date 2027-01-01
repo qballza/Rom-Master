@@ -9,6 +9,13 @@ JavaScript, with no third-party packages.
 > It ships no games, BIOS files or artwork. You are responsible for only
 > downloading content you have the legal right to obtain where you live.
 
+## Why I built this
+
+I wanted to better organise and handle downloads for the retro gaming platform
+Batocera, so I created this. Comments and improvements are encouraged:
+[open an issue](https://github.com/qballza/Rom-Master/issues) or send a pull
+request.
+
 ## Features
 
 - Browse, search and sort game catalogs per console, in a grid or list

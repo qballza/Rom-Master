@@ -637,7 +637,7 @@ def serve(db_path, port):
     jobs = CrawlJob(db_path)
     try:
         with ThreadingHTTPServer(("127.0.0.1", port), make_handler(db_path, jobs)) as server:
-            print(f"Catalog: http://127.0.0.1:{server.server_port} (Ctrl+C to stop)", flush=True)
+            print(f"Rom-Master: http://127.0.0.1:{server.server_port} (Ctrl+C to stop)", flush=True)
             server.serve_forever()
     finally:
         jobs.close()

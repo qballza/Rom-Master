@@ -10,7 +10,7 @@ from .server import serve
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local ROM catalog with user-confirmed background downloads")
+    parser = argparse.ArgumentParser(description="Rom-Master: local game catalog and download manager")
     parser.add_argument("--db", default=str(DEFAULT_DB))
     sub = parser.add_subparsers(dest="command", required=True)
     scraper = sub.add_parser("crawl", help="Discover consoles and resume metadata listings")
