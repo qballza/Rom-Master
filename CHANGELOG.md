@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.2 - 2027-01-01
+
+- The app is now called Rom-Master throughout
+- Added the project's background to the README
+
 ## 0.1.1 - 2027-01-01
 
 - Fixed `gamelist.xml` path safety checks and metadata matching on Linux and macOS
