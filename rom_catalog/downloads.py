@@ -172,7 +172,7 @@ def index_file(db, root, path, rom, stop_event):
         raise OSError("Downloaded file changed during hashing; retry indexing")
     relative = path.relative_to(root)
     system = relative.parts[0]
-    metadata = read_gamelist(root / system).get(str(Path(*relative.parts[1:])).casefold(), {})
+    metadata = read_gamelist(root / system).get(Path(*relative.parts[1:]).as_posix().casefold(), {})
     now = datetime.now(timezone.utc).isoformat()
     with db:
         db.execute("INSERT OR IGNORE INTO library_roots(path,status) VALUES (?,'partial')", (str(root),))

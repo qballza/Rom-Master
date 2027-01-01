@@ -5,7 +5,7 @@ import os
 import re
 import zlib
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from xml.etree import ElementTree
 
 SYSTEMS = {
@@ -76,16 +76,17 @@ def read_gamelist(directory):
               "language": "language", "publisher": "publisher", "developer": "developer",
               "releasedate": "release_date", "crc32": "gamelist_crc32"}
     for game in root.findall("game"):
-        raw = game.findtext("path", "").replace("/", "\\")
-        relative = Path(raw)
+        raw = game.findtext("path", "")
+        # Windows rules accept both separators and reject drive or rooted paths on any host.
+        relative = PureWindowsPath(raw)
         if not raw:
             raise ValueError(f"Gamelist game has no path: {path}")
-        if relative.is_absolute() or ".." in relative.parts:
+        if relative.anchor or ".." in relative.parts:
             raise ValueError(f"Gamelist game path escapes its system directory: {raw}")
         metadata = {target: value.strip() for tag, target in fields.items()
                     if (value := game.findtext(tag)) and value.strip()}
         metadata["source"] = "Batocera gamelist.xml (existing scraper metadata)"
-        result[str(relative).casefold()] = metadata
+        result[relative.as_posix().casefold()] = metadata
     return result
 
 
@@ -159,7 +160,7 @@ def scan_library(db, folder, hashes=True, stop_event=None, progress=None):
                 if system not in gamelists:
                     gamelists[system] = read_gamelist(root / system)
                 system_relative = Path(*relative.parts[1:]) if system else relative
-                metadata = gamelists[system].get(str(system_relative).casefold(), {})
+                metadata = gamelists[system].get(system_relative.as_posix().casefold(), {})
                 info = path.stat()
                 old = previous.get(key)
                 if hashes:

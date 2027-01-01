@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.1 - 2027-01-01
+
+- Fixed `gamelist.xml` path safety checks and metadata matching on Linux and macOS
+
 ## 0.1.0 - 2027-01-01
 
 First public release.
